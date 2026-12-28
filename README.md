@@ -100,9 +100,11 @@ Load it once, then install from the address bar/menu or the in-app install butto
 
 ## Host on GitHub Pages
 
+**Live site:** <https://alexandritem886-dotcom.github.io/the-living-planner/> — published from the public repository [`alexandritem886-dotcom/the-living-planner`](https://github.com/alexandritem886-dotcom/the-living-planner) with Pages source set to **GitHub Actions**. Every push to `main` re-runs the workflow and republishes.
+
 The repository includes a GitHub Actions workflow ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) that installs, tests, builds and publishes the app to GitHub Pages on every push to `main` (and on manual **Run workflow**).
 
-One-time setup:
+One-time setup (already done for the live site above; needed if you fork or move the repo):
 
 1. Create a **public** repository on GitHub (for example `the-living-planner`). GitHub Pages for project sites is available on free public repositories; private repositories need a paid plan.
 2. Push this project's `main` branch to that repository.
@@ -176,6 +178,7 @@ Security behaviour:
 - `npx tsc --noEmit` and `npm run build` pass.
 - Production build was verified in real Chromium against `npm run preview`: the manifest (id, categories, 4 icons, 4 shortcuts, `any` + `maskable` icons), all icons, an active service worker with 75 precached entries, the App & Offline tab, install controls (install → "Installing…" → installed), offline/online banner handling and zero console errors. With the preview server **stopped**, navigating to `/analytics` still loaded the app and the lazy Analytics chunk entirely from the service worker cache and rendered its charts/empty states — a true offline reload.
 - The GitHub Pages subpath build was verified with `VITE_BASE=/the-living-planner/`: `index.html` links, manifest `id`/`scope`/`start_url`/icons/shortcuts, service-worker registration and cache key all used `/the-living-planner/`, and `dist/404.html` + `dist/.nojekyll` were emitted. In real Chromium against a static server mimicking GitHub Pages (unknown paths return `404.html` with status 404): first load parsed as an installable PWA, the service worker became active at scope `/the-living-planner/` with 75 cached entries, a fresh direct deep link to `/the-living-planner/calendar` rendered the Calendar page through the 404 shell, and with the server stopped `/the-living-planner/analytics` plus the lazy Analytics chunk loaded from cache with zero console errors.
+- Live deployment verified after the GitHub Actions run: <https://alexandritem886-dotcom.github.io/the-living-planner/> returned HTTP 200 over HTTPS, the manifest and all icons resolved under `/the-living-planner/`, the service worker became active with scope `https://alexandritem886-dotcom.github.io/the-living-planner/` and 75 cached entries, a reload was controlled by the service worker, a direct load of `/the-living-planner/analytics` rendered Progress & Analytics, and there were zero console errors or failed requests. A raw request to `/the-living-planner/calendar` returned the 404.html app shell with base-prefixed assets.
 
 Build note: the main bundle is ~1,014 kB minified (~265 kB gzipped) with Analytics split into its own lazy chunk; Vite prints an advisory chunk-size warning, which is expected for this single-page app and does not affect functionality or offline caching.
 
@@ -192,11 +195,12 @@ Build note: the main bundle is ~1,014 kB minified (~265 kB gzipped) with Analyti
 - Routines with non-punitive tracking; goals that persist across years; Atlas with separate practical/theoretical progress; private journal; proof log with local attachments.
 - Reminders in-app and browser notifications while the app is open.
 - GitHub Pages deployment pipeline: base-path-aware build, `404.html`/`.nojekyll` postbuild, and `.github/workflows/deploy.yml` (install → test → build → deploy).
+- Live hosting at <https://alexandritem886-dotcom.github.io/the-living-planner/> — deployed by the workflow and verified in a real browser (active service worker, 75-entry offline cache, deep links, zero console errors).
 - Full unit/integration test suite and production build verification.
 
 ### Requires your own external configuration (not active by default)
 
-- **GitHub Pages publishing.** The workflow and base-path handling are in place and verified, but the app is only live once this project is pushed to a GitHub repository with Pages set to **GitHub Actions** (see Host on GitHub Pages).
+- **GitHub Pages for a fork or another account.** Hosting is live for this repository. If you fork or copy the project, push `main` to a public repo and set **Settings → Pages → Source** to **GitHub Actions** (see Host on GitHub Pages).
 
 - **Supabase cloud sync, magic-link sign-in and proof-file uploads.** All client logic, the UI flow, conflict handling and the RLS schema (`supabase/schema.sql`) are implemented, and the inactive state is clearly shown. They have **not** been exercised against a live Supabase project here because no credentials were provided; you must run the SQL and supply your own project URL + anon key. Do not assume sync is active until Settings → Cloud shows a connected status.
 - **Browser notifications** require the browser permission prompt (Settings/Reminders → Enable). They fire only while the app is open in a tab or installed window; there is no background push server.
