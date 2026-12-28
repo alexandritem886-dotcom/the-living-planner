@@ -376,7 +376,7 @@ export function StatCard({
           {iconNode}
         </div>
       )}
-      <div className="min-w-0">
+      <div className="min-w-0 break-words">
         <p className="stat-label">{label}</p>
         <div className="mt-1.5 truncate font-display text-2xl font-semibold leading-none text-ink">{value}</div>
         {hint && <p className="mt-1.5 text-xs leading-snug text-plum-400">{hint}</p>}

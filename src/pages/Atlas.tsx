@@ -380,7 +380,7 @@ export default function Atlas() {
       ) : (
         <div className="grid gap-5 lg:grid-cols-[290px_minmax(0,1fr)]">
           {/* Discipline rail */}
-          <aside className="card h-fit p-3 lg:sticky lg:top-[86px]">
+          <aside className="card h-fit min-w-0 p-3 lg:sticky lg:top-[86px]">
             <p className="eyebrow px-2 pb-2 pt-1">Disciplines</p>
             <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
               {state.disciplines.map((d) => {
