@@ -42,6 +42,8 @@ function createInstallEvent(outcome: 'accepted' | 'dismissed'): FakeInstallEvent
 }
 
 afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   pwaBridge.reset();
 });
 
@@ -75,6 +77,44 @@ describe('progressive web app experience', () => {
 
     act(() => {
       window.dispatchEvent(new Event('online'));
+    });
+    await waitFor(() => expect(screen.queryByText(/you’re offline/i)).toBeNull());
+  });
+
+  it('shows online when the connectivity probe succeeds even if the browser wrongly reports offline', async () => {
+    vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false);
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', fetchMock);
+    renderRoute('/settings?tab=app');
+
+    expect(await screen.findByText('Online')).toBeInTheDocument();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(String(fetchMock.mock.calls[0][0])).toContain('ping.txt');
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ cache: 'no-store' });
+    expect(screen.queryByText(/you’re offline/i)).toBeNull();
+  });
+
+  it('stays online when the browser reports a connection but the probe cannot complete', async () => {
+    vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(true);
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.stubGlobal('fetch', fetchMock);
+    renderRoute('/');
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(screen.queryByText(/you’re offline/i)).toBeNull();
+  });
+
+  it('recovers online on resume without waiting for browser events', async () => {
+    vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false);
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.stubGlobal('fetch', fetchMock);
+    renderRoute('/');
+
+    expect(await screen.findByText(/you’re offline/i)).toBeInTheDocument();
+
+    fetchMock.mockResolvedValue({ ok: true });
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
     });
     await waitFor(() => expect(screen.queryByText(/you’re offline/i)).toBeNull());
   });

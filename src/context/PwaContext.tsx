@@ -34,6 +34,8 @@ const PwaContext = createContext<PwaContextValue | null>(null);
 
 const UPDATE_CHECK_INTERVAL = 60 * 60 * 1000;
 const VISIBILITY_CHECK_INTERVAL = 5 * 60 * 1000;
+const CONNECTIVITY_PROBE_INTERVAL = 30 * 1000;
+const CONNECTIVITY_PROBE_TIMEOUT = 5 * 1000;
 
 function standaloneNow(): boolean {
   if (typeof window === 'undefined') return false;
@@ -68,6 +70,7 @@ export function PwaProvider({ children }: { children: ReactNode }) {
   const [applyingUpdate, setApplyingUpdate] = useState(false);
   const promptRef = useRef<BeforeInstallPromptEvent | null>(null);
   const lastUpdateCheckRef = useRef(0);
+  const probeSeqRef = useRef(0);
 
   const refreshSwState = useCallback(async () => {
     if (!swSupported()) {
@@ -86,17 +89,60 @@ export function PwaProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // navigator.onLine can stay false or miss events inside installed PWAs, so a real network probe has the final say.
+  const probeConnection = useCallback(async () => {
+    if (typeof fetch !== 'function') return;
+    const seq = ++probeSeqRef.current;
+    let timer: number | undefined;
+    try {
+      const controller = new AbortController();
+      timer = window.setTimeout(() => controller.abort(), CONNECTIVITY_PROBE_TIMEOUT);
+      const response = await fetch(`${import.meta.env.BASE_URL}ping.txt?t=${Date.now()}`, {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      if (seq !== probeSeqRef.current) return;
+      if (response.ok) setIsOnline(true);
+      else if (navigator.onLine === false) setIsOnline(false);
+    } catch {
+      if (seq !== probeSeqRef.current) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) setIsOnline(false);
+    } finally {
+      if (timer !== undefined) window.clearTimeout(timer);
+    }
+  }, []);
+
   // Connectivity
   useEffect(() => {
-    const goOnline = () => setIsOnline(true);
-    const goOffline = () => setIsOnline(false);
+    const goOnline = () => {
+      setIsOnline(true);
+      void probeConnection();
+    };
+    const goOffline = () => {
+      setIsOnline(false);
+      void probeConnection();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void probeConnection();
+    };
+
     window.addEventListener('online', goOnline);
     window.addEventListener('offline', goOffline);
+    window.addEventListener('pageshow', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    void probeConnection();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void probeConnection();
+    }, CONNECTIVITY_PROBE_INTERVAL);
+
     return () => {
       window.removeEventListener('online', goOnline);
       window.removeEventListener('offline', goOffline);
+      window.removeEventListener('pageshow', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.clearInterval(timer);
     };
-  }, []);
+  }, [probeConnection]);
 
   // Install prompt
   useEffect(() => {
