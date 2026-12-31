@@ -90,6 +90,7 @@ function hasUserData(state: PlannerState): boolean {
     state.weeklyPlans, state.monthlyPlans, state.yearlyPlans, state.dailyPlans,
     state.subjects, state.resources, state.studySessions, state.assignments,
     state.atlasTopics, state.journal, state.proof, state.reminders,
+    state.financeTransactions, state.financeBudgets, state.progressMetrics, state.progressEntries,
   ].some((list) => list.length > 0) || Boolean(state.settings.name.trim());
 }
 

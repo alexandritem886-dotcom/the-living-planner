@@ -179,7 +179,7 @@ describe('backup export and import', () => {
       { id: 'a1', disciplineId: 'd1', title: 'Diplomacy', kind: 'subject', status: 'exploring', theoryProgress: 0, practicalProgress: 0, createdAt: '', updatedAt: '' },
     ];
     expect(backupSummary(state)).toEqual({
-      tasks: 2, events: 0, routines: 0, goals: 1, projects: 0, journal: 1, proof: 0, learning: 2,
+      tasks: 2, events: 0, routines: 0, goals: 1, projects: 0, journal: 1, proof: 0, learning: 2, finance: 0, progress: 0,
     });
   });
 
@@ -210,6 +210,10 @@ describe('cloud payload and merge safeguards', () => {
     const local = createDefaultState();
     local.settings.name = 'Local Name';
     local.settings.browserNotifications = true;
+    local.settings.reminderSound = false;
+    local.settings.onboarded = true;
+    local.settings.fieldPackId = 'tech';
+    local.settings.currency = 'GBP';
     local.settings.dismissedAuto = ['task:t1:2027-01-01'];
     local.journal = [
       makeJournal({ id: 'local-private', isPrivate: true, content: 'Only on this device' }),
@@ -229,6 +233,10 @@ describe('cloud payload and merge safeguards', () => {
     expect(merged.settings.name).toBe('Cloud Name');
     expect(merged.settings.timezone).toBe('Asia/Tokyo');
     expect(merged.settings.browserNotifications).toBe(true);
+    expect(merged.settings.reminderSound).toBe(false);
+    expect(merged.settings.onboarded).toBe(true);
+    expect(merged.settings.fieldPackId).toBe('tech');
+    expect(merged.settings.currency).toBe('GBP');
     expect(merged.settings.dismissedAuto).toEqual(['task:t1:2027-01-01']);
     expect(merged.tasks.map((t) => t.id)).toEqual(['remote-task']);
     expect(merged.journal.map((j) => j.id)).toEqual(['remote-public', 'local-private']);

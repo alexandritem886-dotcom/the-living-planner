@@ -54,7 +54,7 @@ export function GlobalSearch({ open, onClose }: { open: boolean; onClose: () => 
                 Look across every task, event, routine, goal, project, subject, atlas topic, journal entry and proof record.
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
-                {['University', 'French', 'essay', 'project'].map((sample) => (
+                {['essay', 'project', 'meeting', 'health'].map((sample) => (
                   <button key={sample} type="button" onClick={() => setQuery(sample)} className="chip chip-soft hover:border-plum-200">
                     {sample}
                   </button>

@@ -18,12 +18,15 @@ import {
   DEFAULT_WIDGET_ORDER, WIDGET_META, WEEKDAY_OPTIONS,
 } from '../data/constants';
 import { normalizeDashboardPrefs } from '../lib/state';
+import { applyFieldPack, hasPlannerData } from '../lib/fieldPacks';
+import type { FieldPack } from '../data/fieldPacks';
 import {
   backupSummary, downloadBackup, parseBackup, type BackupFile,
 } from '../lib/backup';
 import {
   Button, ConfirmDialog, Field, PageHeader, SectionTitle, ThemeIcon,
 } from '../components/ui';
+import { FieldPackGallery } from '../components/FieldPackGrid';
 import type { DashboardPrefs, WidgetId } from '../types';
 
 type TabId = 'profile' | 'schedule' | 'themes' | 'dashboard' | 'data' | 'app' | 'cloud';
@@ -76,6 +79,20 @@ function ProfileTab() {
 
   const dirty = name.trim() !== settings.name || timezone !== settings.timezone || weekStartsOn !== settings.weekStartsOn;
 
+  const applyPack = (pack: FieldPack) => {
+    const prev = state;
+    const next = applyFieldPack(prev, pack.id, { replace: !hasPlannerData(prev) });
+    update(() => ({ disciplines: next.disciplines, settings: next.settings }));
+    const added = next.disciplines.length - prev.disciplines.length;
+    if (!hasPlannerData(prev)) {
+      toast(`${pack.name} applied — its starter areas are now in your Atlas, fully editable.`, 'success');
+    } else if (added > 0) {
+      toast(`Added ${added} missing area${added === 1 ? '' : 's'} from ${pack.name} — nothing was removed.`, 'success');
+    } else {
+      toast(`${pack.name} is now your field — every area from it is already in your Atlas.`, 'info');
+    }
+  };
+
   const save = () => {
     if (!isValidTimezone(timezone)) { toast('Please choose a valid timezone.', 'error'); return; }
     update((prev) => ({
@@ -85,9 +102,10 @@ function ProfileTab() {
   };
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-      <section className="card card-pad space-y-4">
-        <SectionTitle title="Who is planning?" subtitle="A name for the greeting — whatever feels friendly to you." />
+    <div className="space-y-5">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="card card-pad space-y-4">
+          <SectionTitle title="Who is planning?" subtitle="A name for the greeting — whatever feels friendly to you." />
         <Field label="Preferred name" hint="Leave blank if you’d rather not be addressed by name.">
           <input value={name} onChange={(e) => setName(e.target.value)} className="input" placeholder="e.g. Ada" maxLength={40} />
         </Field>
@@ -129,7 +147,22 @@ function ProfileTab() {
           <p className="mt-2">Your planner is stored in this browser’s local storage first. Nothing is sent anywhere unless you choose to connect your own Supabase project in Cloud Sync.</p>
           <p className="mt-2">Your initial timezone is <span className="font-semibold text-plum-700">Africa/Lagos</span>; change it above whenever you travel or relocate.</p>
         </section>
-      </aside>
+        </aside>
+      </div>
+
+      <section className="card card-pad">
+        <SectionTitle
+          title="Field & starter packs"
+          subtitle="Shape your Atlas starter areas around your field — or mix and match several."
+        />
+        <FieldPackGallery currentPackId={settings.fieldPackId} onApply={applyPack} />
+        <p className="mt-3 text-xs leading-relaxed text-plum-400">
+          Adding a pack never deletes or renames existing areas — it only adds any areas from that pack that are missing from your
+          Atlas. On a brand-new planner with no data yet, picking a pack sets its starter areas instead. Everything stays editable,
+          and the original nine areas (University, Diplomacy, French, Mandarin, IT, Public Speaking, Income / Financial, Omniversity,
+          Personal Life) remain available in the University &amp; Study pack.
+        </p>
+      </section>
     </div>
   );
 }
@@ -210,10 +243,10 @@ function ScheduleTab() {
           <Field label="Sleep time">
             <input type="time" value={sleepTime} onChange={(e) => setSleepTime(e.target.value)} className="input" />
           </Field>
-          <Field label="University / day buffer starts">
+          <Field label="Day buffer starts">
             <input type="time" value={bufferStart} onChange={(e) => setBufferStart(e.target.value)} className="input" />
           </Field>
-          <Field label="University / day buffer ends">
+          <Field label="Day buffer ends">
             <input type="time" value={bufferEnd} onChange={(e) => setBufferEnd(e.target.value)} className="input" />
           </Field>
         </div>
@@ -235,7 +268,7 @@ function ScheduleTab() {
               );
             })}
           </div>
-          <p className="mt-2 text-xs text-plum-400">Tick the days you usually have university or daytime commitments. Untick all for a fully open week.</p>
+          <p className="mt-2 text-xs text-plum-400">Tick the days you usually have classes, work or daytime commitments. Untick all for a fully open week.</p>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-plum-100/70 pt-4">
           <p className="text-xs text-plum-400">The buffer is shown as a soft guide only — you can still schedule anything you like inside or outside it.</p>
@@ -583,6 +616,8 @@ const SUMMARY_LABELS: Array<{ key: string; label: string }> = [
   { key: 'journal', label: 'Journal entries' },
   { key: 'proof', label: 'Proof log entries' },
   { key: 'learning', label: 'Subjects & Atlas topics' },
+  { key: 'finance', label: 'Finance transactions' },
+  { key: 'progress', label: 'Progress entries' },
 ];
 
 function DataTab() {
@@ -717,7 +752,7 @@ function DataTab() {
         <SectionTitle title="Start fresh" subtitle="Clear this planner and return to default settings." />
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-xl text-xs leading-relaxed text-plum-500">
-            This removes all tasks, events, routines, goals, projects, plans, journal entries, proof entries, learning notes, Atlas topics, reminders and custom settings stored in this browser. Starter disciplines return. This cannot be undone.
+            This removes all tasks, events, routines, goals, projects, plans, journal entries, proof entries, learning notes, Atlas topics, reminders, finance transactions, budgets, progress metrics and custom settings stored in this browser. Starter disciplines return. This cannot be undone.
           </p>
           <Button variant="danger" onClick={() => setResetOpen(true)}><RotateCcw size={15} /> Reset everything…</Button>
         </div>

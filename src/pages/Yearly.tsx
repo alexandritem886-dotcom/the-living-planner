@@ -224,7 +224,7 @@ export default function Yearly() {
 
             {draft.focusAreas.length === 0 ? (
               <p className="mb-4 rounded-2xl border border-dashed border-plum-200 bg-white/50 px-4 py-4 text-sm leading-relaxed text-plum-500">
-                Think of four to six areas of life you want to tend this year — e.g. University, French, Health, Public Speaking. You can note what matters in each and nudge a rough progress slider along as the year unfolds.
+                Think of four to six areas of life you want to tend this year — e.g. Work, Learning, Health, Family. You can note what matters in each and nudge a rough progress slider along as the year unfolds.
               </p>
             ) : (
               <div className="mb-4 space-y-3">
@@ -279,7 +279,7 @@ export default function Yearly() {
                 value={newArea}
                 onChange={(e) => setNewArea(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addFocusArea(); } }}
-                placeholder="Add a focus area, e.g. Mandarin, Wellbeing, Community…"
+                placeholder="Add a focus area, e.g. Learning, Wellbeing, Community…"
                 className="input input-sm flex-1"
                 aria-label="New focus area"
                 maxLength={80}

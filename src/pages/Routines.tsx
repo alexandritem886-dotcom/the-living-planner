@@ -239,7 +239,7 @@ export default function Routines() {
             <EmptyState
               icon={Repeat2}
               title="No routines yet"
-              description="Start with one small anchor — a morning glass of water, a ten-minute French review, a wind-down page. You can shape its rhythm however you like."
+              description="Start with one small anchor — a morning glass of water, a ten-minute reading review, a wind-down page. You can shape its rhythm however you like."
               action={<Button onClick={() => setFormState({ open: true, routine: null })}><Plus size={15} /> Create your first routine</Button>}
             />
           ) : (

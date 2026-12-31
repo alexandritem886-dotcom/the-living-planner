@@ -141,7 +141,7 @@ export default function Analytics() {
               compact
               icon={BookOpen}
               title="No study sessions in the last 14 days"
-              description="Log a session — even ten minutes of French — and your rhythm appears here."
+              description="Log a session — even ten minutes counts — and your rhythm appears here."
               action={<Link to="/learning?tab=sessions"><Button variant="soft" size="sm"><BookOpen size={14} /> Log a study session</Button></Link>}
             />
           ) : (

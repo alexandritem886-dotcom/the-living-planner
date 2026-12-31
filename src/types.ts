@@ -287,6 +287,43 @@ export interface Reminder {
   time: string;
   note?: string;
   done: boolean;
+  ring?: boolean;
+  createdAt: string;
+}
+
+export interface FinanceTransaction {
+  id: string;
+  type: 'income' | 'expense';
+  amount: number;
+  category: string;
+  note?: string;
+  date: string;
+  createdAt: string;
+}
+
+export interface FinanceBudget {
+  id: string;
+  category: string;
+  limit: number;
+  createdAt: string;
+}
+
+export interface ProgressMetric {
+  id: string;
+  name: string;
+  unit: string;
+  target?: number;
+  color: string;
+  direction: 'increase' | 'decrease';
+  createdAt: string;
+}
+
+export interface ProgressEntry {
+  id: string;
+  metricId: string;
+  date: string;
+  value: number;
+  note?: string;
   createdAt: string;
 }
 
@@ -334,7 +371,11 @@ export interface Settings {
   dashboard: DashboardPrefs;
   surprise: SurpriseSettings;
   browserNotifications: boolean;
+  reminderSound: boolean;
   dismissedAuto: string[];
+  onboarded: boolean;
+  fieldPackId: string;
+  currency: string;
 }
 
 export interface PlannerState {
@@ -364,6 +405,10 @@ export interface PlannerState {
   journal: JournalEntry[];
   proof: ProofEntry[];
   reminders: Reminder[];
+  financeTransactions: FinanceTransaction[];
+  financeBudgets: FinanceBudget[];
+  progressMetrics: ProgressMetric[];
+  progressEntries: ProgressEntry[];
 }
 
 export type CollectionKey =
@@ -389,7 +434,11 @@ export type CollectionKey =
   | 'atlasConnections'
   | 'journal'
   | 'proof'
-  | 'reminders';
+  | 'reminders'
+  | 'financeTransactions'
+  | 'financeBudgets'
+  | 'progressMetrics'
+  | 'progressEntries';
 
 export const SCHEMA_VERSION = 1;
 export const STORAGE_KEY = 'the-living-planner-state-v1';

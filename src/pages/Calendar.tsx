@@ -321,7 +321,7 @@ export default function CalendarPage() {
               <EmptyState
                 icon={CalendarDays}
                 title="Nothing scheduled in these 60 days"
-                description="A wide-open stretch. Add an event, a lecture or a time block whenever you are ready."
+                description="A wide-open stretch. Add an event, a class or a time block whenever you are ready."
                 action={<Button size="sm" onClick={() => setEventModal({ open: true, event: null, date: anchor })}><Plus size={14} /> Add event</Button>}
               />
             </div>

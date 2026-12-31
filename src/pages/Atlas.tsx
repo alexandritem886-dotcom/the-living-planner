@@ -373,7 +373,7 @@ export default function Atlas() {
           <EmptyState
             icon={Compass}
             title="Your Atlas is a blank map"
-            description="Begin with a discipline — University, French, IT, Diplomacy, or anything that calls to you — then add subjects, subtopics and skills beneath it."
+            description="Begin with a discipline — study, languages, IT, diplomacy, or anything that calls to you — then add subjects, subtopics and skills beneath it."
             action={<Button onClick={openNewDiscipline}><Plus size={15} /> Add your first discipline</Button>}
           />
         </div>
@@ -573,7 +573,7 @@ export default function Atlas() {
         {topicDraft && (
           <div className="space-y-4">
             <Field label="Title" required>
-              <input value={topicDraft.title} onChange={(e) => setTopicDraft({ ...topicDraft, title: e.target.value })} className="input" placeholder="e.g. Negotiation tactics, French subjunctive, SQL joins…" autoFocus />
+              <input value={topicDraft.title} onChange={(e) => setTopicDraft({ ...topicDraft, title: e.target.value })} className="input" placeholder="e.g. Negotiation tactics, verb tenses, SQL joins…" autoFocus />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Discipline">

@@ -10,6 +10,7 @@ const arrayKeys = [
   'projects', 'projectUpdates', 'weeklyPlans', 'monthlyPlans', 'yearlyPlans', 'dailyPlans',
   'subjects', 'resources', 'studySessions', 'assignments', 'disciplines', 'atlasTopics',
   'atlasConnections', 'journal', 'proof', 'reminders',
+  'financeTransactions', 'financeBudgets', 'progressMetrics', 'progressEntries',
 ] as const;
 
 const stateShape = z
@@ -88,6 +89,8 @@ export function backupSummary(state: PlannerState): Record<string, number> {
     journal: state.journal.length,
     proof: state.proof.length,
     learning: state.subjects.length + state.atlasTopics.length,
+    finance: state.financeTransactions.length,
+    progress: state.progressEntries.length,
   };
 }
 

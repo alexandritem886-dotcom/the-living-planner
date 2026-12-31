@@ -86,6 +86,7 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,ico,svg,woff,woff2}'],
           // Relative to the service worker's scope, so offline navigation works under any base path.
           navigateFallback: 'index.html',
+          importScripts: ['sw-notify.js'],
           cleanupOutdatedCaches: true,
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           runtimeCaching: [

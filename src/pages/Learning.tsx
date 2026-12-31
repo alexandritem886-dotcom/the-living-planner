@@ -573,7 +573,7 @@ export default function Learning() {
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Category / discipline">
-                <input list="learning-categories" value={subjectDraft.category} onChange={(e) => setSubjectDraft({ ...subjectDraft, category: e.target.value })} className="input" placeholder="e.g. University, French…" />
+                <input list="learning-categories" value={subjectDraft.category} onChange={(e) => setSubjectDraft({ ...subjectDraft, category: e.target.value })} className="input" placeholder="e.g. Web design, Spanish…" />
                 <datalist id="learning-categories">
                   {categories.map((c) => <option key={c} value={c} />)}
                 </datalist>

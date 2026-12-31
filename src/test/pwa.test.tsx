@@ -12,10 +12,12 @@ import { createDefaultState } from '../lib/state';
 import { pwaBridge } from '../lib/pwa';
 
 function renderRoute(route: string) {
+  const state = createDefaultState();
+  state.settings.onboarded = true;
   return render(
     <MemoryRouter initialEntries={[route]}>
       <ToastProvider>
-        <PlannerProvider initialState={createDefaultState()}>
+        <PlannerProvider initialState={state}>
           <SyncProvider>
             <UIProvider>
               <PwaProvider>

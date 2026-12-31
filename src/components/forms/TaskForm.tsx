@@ -92,7 +92,7 @@ export function TaskForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <Field label="Task" error={errors.title?.message} required>
-        <input {...register('title')} className="input" placeholder="e.g. Draft diplomacy essay outline" autoFocus />
+        <input {...register('title')} className="input" placeholder="e.g. Draft project outline" autoFocus />
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">

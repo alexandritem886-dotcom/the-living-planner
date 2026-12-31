@@ -288,7 +288,7 @@ export default function DailyPlanner() {
               <EmptyState
                 icon={CalendarDays}
                 title="A spacious, unscheduled day"
-                description="Add a lecture, meeting or a focus time block. You can also leave the page open and let the day unfold."
+                description="Add a class, meeting or a focus time block. You can also leave the page open and let the day unfold."
                 action={<Button size="sm" onClick={() => setEventModal({ open: true, event: null })}><Plus size={14} /> Add an event or time block</Button>}
               />
             ) : (

@@ -16,6 +16,7 @@ export interface ReminderItem {
   done: boolean;
   path: string;
   note?: string;
+  ring?: boolean;
 }
 
 export function buildReminderItems(state: PlannerState, today: string): ReminderItem[] {
@@ -76,7 +77,7 @@ export function buildReminderItems(state: PlannerState, today: string): Reminder
     items.push({
       id: `manual:${reminder.id}`, kind: 'manual', auto: false, title: reminder.title,
       detail: 'Custom reminder', date: reminder.date, time: reminder.time, timed: true,
-      done: reminder.done, path: '/reminders', note: reminder.note,
+      done: reminder.done, path: '/reminders', note: reminder.note, ring: reminder.ring,
     });
   }
 

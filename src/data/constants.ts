@@ -25,16 +25,28 @@ export function createStarterDisciplines(): Discipline[] {
 
 export const DEFAULT_GOAL_CATEGORIES = [
   'University', 'Diplomacy', 'French', 'Mandarin', 'IT', 'Public Speaking',
-  'Income / Financial', 'Omniversity', 'Personal Life', 'Health', 'Creative', 'Other',
+  'Income / Financial', 'Omniversity', 'Personal Life', 'Career', 'Health', 'Creative', 'Other',
 ];
 
-export const ROUTINE_CATEGORIES = ['Morning', 'Study', 'Wellbeing', 'Language', 'Evening', 'Spiritual', 'Work', 'Home'];
+export const ROUTINE_CATEGORIES = ['Morning', 'Study', 'Wellbeing', 'Language', 'Evening', 'Spiritual', 'Work', 'Home', 'Focus'];
 
-export const EVENT_CATEGORIES = ['University', 'Study', 'Class', 'Personal', 'Health', 'Social', 'Career', 'Rest', 'Time block'];
+export const EVENT_CATEGORIES = [
+  'University', 'Study', 'Class', 'Work', 'Meeting', 'Appointment', 'Personal', 'Health',
+  'Social', 'Family', 'Career', 'Travel', 'Rest', 'Time block',
+];
 
 export const TASK_CATEGORIES = [
   'University', 'Diplomacy', 'French', 'Mandarin', 'IT', 'Public Speaking',
-  'Income / Financial', 'Personal', 'Health', 'Admin', 'Other',
+  'Income / Financial', 'Work', 'Career', 'Personal', 'Health', 'Home', 'Admin', 'Errands', 'Other',
+];
+
+export const FINANCE_EXPENSE_CATEGORIES = [
+  'Food & Groceries', 'Transport', 'Rent & Housing', 'Utilities', 'Bills & Subscriptions',
+  'Health', 'Education', 'Shopping', 'Family & Giving', 'Savings & Investments', 'Debt', 'Fun', 'Other',
+];
+
+export const FINANCE_INCOME_CATEGORIES = [
+  'Salary', 'Freelance', 'Business', 'Gift', 'Investment', 'Refund', 'Other',
 ];
 
 export const PROOF_CATEGORIES = [
@@ -71,7 +83,7 @@ export const WIDGET_META: Array<{ id: WidgetId; label: string; description: stri
   { id: 'routines', label: 'Routine Rhythm', description: 'Today’s routines and completion ring' },
   { id: 'goals', label: 'Goal Progress', description: 'Active goals with their current progress' },
   { id: 'weekly', label: 'Weekly Focus', description: 'This week’s intention and priorities' },
-  { id: 'overview', label: 'Progress Overview', description: 'Tasks, routines and study at a glance' },
+  { id: 'overview', label: 'Progress Overview', description: 'Tasks, routines and learning at a glance' },
   { id: 'surprise', label: 'Surprise Drawer', description: 'A gentle prompt waiting to be drawn' },
   { id: 'journal', label: 'Journal Nook', description: 'A quick reflection box and recent entries' },
   { id: 'shortcuts', label: 'Shortcuts', description: 'Quick links to your most-used spaces' },

@@ -119,7 +119,7 @@ export function EventForm({
       </div>
 
       <Field label={kind === 'block' ? 'Time block title' : 'Event title'} error={errors.title?.message} required>
-        <input {...register('title')} className="input" placeholder={kind === 'block' ? 'e.g. Deep study: French grammar' : 'e.g. Diplomacy lecture'} autoFocus />
+        <input {...register('title')} className="input" placeholder={kind === 'block' ? 'e.g. Deep focus: writing session' : 'e.g. Team meeting'} autoFocus />
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-3">

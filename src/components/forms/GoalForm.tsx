@@ -118,7 +118,7 @@ export function GoalForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <Field label="Goal" error={errors.title?.message} required>
-        <input {...register('title')} className="input" placeholder="e.g. Reach confident B2 French conversation" autoFocus />
+        <input {...register('title')} className="input" placeholder="e.g. Speak confidently in Spanish, run a 10k" autoFocus />
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">

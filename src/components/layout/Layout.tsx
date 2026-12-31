@@ -6,71 +6,14 @@ import { Topbar } from './Topbar';
 import { MobileNav } from './MobileNav';
 import { usePlanner } from '../../context/PlannerContext';
 import { useUI } from '../../context/UIContext';
-import { useToast } from '../../context/ToastContext';
 import { useZonedNow } from '../../lib/hooks';
 import { resolveTheme, themeToCssVars } from '../../data/themes';
-import { buildReminderItems, isReminderDueNow } from '../../lib/reminders';
 import { QuickAddModal } from '../QuickAddModal';
 import { SurpriseExperience } from '../SurpriseExperience';
 import { PwaNotices } from '../PwaNotices';
+import { OnboardingModal } from '../OnboardingModal';
+import { ReminderNotifier } from '../ReminderNotifier';
 import { Drawer } from '../ui';
-
-const NOTIFIED_KEY = 'the-living-planner-notified-v1';
-
-function ReminderNotifier() {
-  const { state } = usePlanner();
-  const { toast } = useToast();
-  const { dateKey } = useZonedNow();
-
-  useEffect(() => {
-    const check = () => {
-      const items = buildReminderItems(state, dateKey).filter((item) => isReminderDueNow(item, state.settings.timezone));
-      if (items.length === 0) return;
-      let notified: string[] = [];
-      try {
-        notified = JSON.parse(localStorage.getItem(NOTIFIED_KEY) || '[]') as string[];
-      } catch {
-        notified = [];
-      }
-      const set = new Set(notified);
-      let changed = false;
-      for (const item of items) {
-        const key = `${item.id}|${item.date}|${item.time}`;
-        if (set.has(key)) continue;
-        set.add(key);
-        changed = true;
-        toast(`Reminder: ${item.title}`, 'info');
-        if (state.settings.browserNotifications && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-          try {
-            new Notification('The Living Planner', {
-              body: `${item.title} · ${item.detail}`,
-              tag: key,
-              icon: '/icons/icon-192.png',
-            });
-          } catch {
-            // Some browsers restrict page-level notifications; the in-app toast still appears.
-          }
-        }
-      }
-      if (changed) {
-        try {
-          localStorage.setItem(NOTIFIED_KEY, JSON.stringify(Array.from(set).slice(-240)));
-        } catch {
-          // ignore storage limits for notification bookkeeping
-        }
-      }
-    };
-
-    const initial = window.setTimeout(check, 1800);
-    const timer = window.setInterval(check, 30_000);
-    return () => {
-      window.clearTimeout(initial);
-      window.clearInterval(timer);
-    };
-  }, [state, dateKey, toast]);
-
-  return null;
-}
 
 export function Layout() {
   const { state, storageError } = usePlanner();
@@ -115,6 +58,7 @@ export function Layout() {
         <SurpriseExperience onClose={closeSurprise} showCustomizeLink />
       </Drawer>
       <ReminderNotifier />
+      <OnboardingModal />
     </div>
   );
 }

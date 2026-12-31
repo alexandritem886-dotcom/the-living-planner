@@ -100,7 +100,7 @@ function Hero() {
               <p className="mt-1 font-display text-xl font-semibold text-[var(--theme-ink)]">{formatTime12(state.settings.sleepTime)}</p>
             </div>
             <div className="col-span-2 rounded-2xl bg-white/60 px-3 py-2.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-plum-400">{isBufferDay ? 'University buffer today' : 'Open day'}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-plum-400">{isBufferDay ? 'Day buffer today' : 'Open day'}</p>
               <p className="mt-0.5 text-sm font-semibold text-[var(--theme-ink)]">
                 {isBufferDay ? `${formatTime12(state.settings.bufferStart)} – ${formatTime12(state.settings.bufferEnd)}` : 'Mostly free — shape it gently'}
               </p>
@@ -381,7 +381,7 @@ function EventsWidget() {
           compact
           icon={CalendarDays}
           title="Your calendar is open"
-          description="Lectures, study blocks, gatherings and quiet time blocks will appear here as you add them."
+          description="Classes, meetings, focus blocks and quiet time blocks will appear here as you add them."
           action={<Button size="sm" onClick={() => openQuickAdd('event', { date: today })}><Plus size={14} /> Add your first event</Button>}
         />
       ) : (

@@ -11,6 +11,8 @@ import {
   buildReminderItems, reminderStatus, type ReminderItem,
 } from '../lib/reminders';
 import { formatMediumDate, formatTime12, makeId, nowIso, relativeDayLabel } from '../lib/dates';
+import { previewReminderRing } from '../lib/reminderRing';
+import { showSystemNotification } from '../lib/notify';
 import type { Reminder } from '../types';
 import {
   Button, ConfirmDialog, EmptyState, Field, Modal, PageHeader, Toggle,
@@ -38,12 +40,13 @@ function ReminderForm({
   const [date, setDate] = useState(reminder?.date ?? defaultDate);
   const [time, setTime] = useState(reminder?.time ?? '09:00');
   const [note, setNote] = useState(reminder?.note ?? '');
+  const [ring, setRing] = useState(reminder?.ring ?? true);
 
   const submit = () => {
     if (!title.trim()) { toast('Give the reminder a short title.', 'error'); return; }
     if (!date) { toast('Choose a date for the reminder.', 'error'); return; }
     if (!time) { toast('Choose a time for the reminder.', 'error'); return; }
-    const payload = { title: title.trim(), date, time, note: note.trim() || undefined };
+    const payload = { title: title.trim(), date, time, note: note.trim() || undefined, ring };
     if (reminder) {
       updateItem('reminders', reminder.id, payload);
       toast('Reminder updated');
@@ -70,6 +73,14 @@ function ReminderForm({
       <Field label="Note (optional)">
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="input resize-none" placeholder="Any extra detail you want alongside the nudge…" />
       </Field>
+      <div className="rounded-2xl border border-plum-100 bg-white/60 p-3.5">
+        <Toggle
+          checked={ring}
+          onChange={setRing}
+          label="Ring & vibrate when due"
+          description="Plays a short, gentle chime and vibrates on supported devices while the planner is open. You can always snooze or dismiss the card."
+        />
+      </div>
       <div className="flex justify-end gap-2 pt-1">
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>
         <Button onClick={submit}><BellRing size={15} /> {reminder ? 'Save changes' : 'Set reminder'}</Button>
@@ -132,17 +143,24 @@ export default function Reminders() {
     }
   };
 
-  const sendTest = () => {
+  const sendTest = async () => {
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-    try {
-      new Notification('The Living Planner', {
-        body: 'Browser reminders are working. You will see these nudges while the planner is open.',
-        icon: '/icons/icon-192.png',
-      });
-      toast('Test notification sent', 'info');
-    } catch {
-      toast('This browser blocked the test notification.', 'error');
-    }
+    const result = await showSystemNotification('The Living Planner', {
+      body: 'Browser reminders are working. You will see these nudges while the planner is open.',
+      tag: 'test-notification',
+    });
+    if (result === 'unsupported') toast('This browser blocked the test notification.', 'error');
+    else toast('Test notification sent', 'info');
+  };
+
+  const setReminderSound = (next: boolean) => {
+    update((prev) => ({ settings: { ...prev.settings, reminderSound: next } }));
+    toast(next ? 'Ringing reminders on — due reminders will chime gently.' : 'Ringing reminders off — you’ll still see a quiet toast.', 'info');
+  };
+
+  const previewSound = () => {
+    previewReminderRing();
+    toast('Playing a short preview chime — it stops by itself.', 'info');
   };
 
   const dismissAuto = (id: string) => {
@@ -226,6 +244,9 @@ export default function Reminders() {
           <div className="flex flex-wrap items-center gap-1.5">
             <p className={`text-sm font-semibold leading-snug ${item.done ? 'text-plum-400 line-through' : 'text-ink'}`}>{item.title}</p>
             {manual && <span className="chip chip-soft px-2 py-0.5 text-[10px]">Custom</span>}
+            {manual && item.ring !== false && (
+              <span className="chip chip-soft px-2 py-0.5 text-[10px]"><BellRing size={10} /> Rings</span>
+            )}
           </div>
           <p className="mt-0.5 text-xs leading-relaxed text-plum-500">
             {item.detail}{item.note ? ` · ${item.note}` : ''}
@@ -332,11 +353,26 @@ export default function Reminders() {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="chip chip-soft">Permission: {permission === 'unsupported' ? 'unsupported' : permission}</span>
                 {notificationsOn && (
-                  <Button variant="soft" size="sm" onClick={sendTest}>Send a test</Button>
+                  <Button variant="soft" size="sm" onClick={() => { void sendTest(); }}>Send a test</Button>
                 )}
               </div>
               <p className="mt-2.5 text-[11px] leading-relaxed text-plum-400">
                 The planner is local-first and has no push server, so notifications are checked while this app is open in a tab or installed window. In-app toasts always work.
+              </p>
+              <div className="mt-3.5 border-t border-plum-100/70 pt-3.5">
+                <Toggle
+                  checked={state.settings.reminderSound}
+                  onChange={setReminderSound}
+                  label="Ring & vibrate when due"
+                  description="Plays a gentle chime (stops by itself after 15 seconds) and vibrates on supported devices for reminders marked as ringing, with a card you can snooze for 10 minutes, dismiss or mark done."
+                />
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <Button variant="soft" size="sm" onClick={previewSound}><BellRing size={14} /> Preview ring</Button>
+                  <span className="text-[11px] text-plum-400">A nudge, never a lock: the card never blocks the screen.</span>
+                </div>
+              </div>
+              <p className="mt-2.5 text-[11px] leading-relaxed text-plum-400">
+                A web app can’t run in the background or block other apps on your phone — and it shouldn’t try to. Nudges only appear while the planner is open, and you can turn sounds off here or per reminder whenever you like.
               </p>
             </div>
           </div>

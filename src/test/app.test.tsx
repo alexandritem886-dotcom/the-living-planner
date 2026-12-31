@@ -13,11 +13,17 @@ import { STORAGE_KEY, type PlannerState } from '../types';
 import { addDays, nowIso, todayInTimezone } from '../lib/dates';
 import { ALL_NAV_ITEMS } from '../navigation';
 
+function defaultStateForTests(): PlannerState {
+  const state = createDefaultState();
+  state.settings.onboarded = true;
+  return state;
+}
+
 function renderApp(route: string, initialState?: PlannerState) {
   return render(
     <MemoryRouter initialEntries={[route]}>
       <ToastProvider>
-        <PlannerProvider initialState={initialState}>
+        <PlannerProvider initialState={initialState ?? defaultStateForTests()}>
           <SyncProvider>
             <UIProvider>
               <PwaProvider>
@@ -36,6 +42,7 @@ function buildSeededState(): PlannerState {
   const now = nowIso();
   const state = createDefaultState();
   state.settings.name = 'Ada';
+  state.settings.onboarded = true;
 
   state.tasks = [
     {
@@ -163,7 +170,7 @@ describe('application smoke tests', () => {
 
     await user.click(await screen.findByRole('button', { name: /quick add/i }));
     const dialog = await screen.findByRole('dialog');
-    const titleInput = within(dialog).getByPlaceholderText(/draft diplomacy essay outline/i);
+    const titleInput = within(dialog).getByPlaceholderText(/draft project outline/i);
     await user.type(titleInput, 'Finish scholarship application');
     await user.click(within(dialog).getByRole('button', { name: /add task/i }));
 

@@ -7,11 +7,21 @@ import {
   type WidgetId,
 } from '../types';
 import { createStarterDisciplines, DEFAULT_WIDGET_ORDER, WIDGET_META } from '../data/constants';
+import { DEFAULT_FIELD_PACK_ID, FIELD_PACKS } from '../data/fieldPacks';
 import { defaultSurpriseSettings } from '../data/surprise';
 import { THEME_MAP } from '../data/themes';
 import { isValidTimezone, nowIso } from './dates';
+import { normalizeCurrency } from './money';
 
 const WIDGET_IDS = WIDGET_META.map((w) => w.id);
+const FIELD_PACK_IDS = new Set(FIELD_PACKS.map((pack) => pack.id));
+const LEGACY_DATA_KEYS = [
+  'tasks', 'events', 'routines', 'routineLogs', 'routineReschedules', 'goals', 'milestones',
+  'projects', 'projectUpdates', 'dailyPlans', 'weeklyPlans', 'monthlyPlans', 'yearlyPlans',
+  'subjects', 'resources', 'studySessions', 'assignments', 'atlasTopics', 'atlasConnections',
+  'journal', 'proof', 'reminders', 'financeTransactions', 'financeBudgets', 'progressMetrics',
+  'progressEntries',
+];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -71,6 +81,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const manualThemeId = typeof obj.manualThemeId === 'string' && THEME_MAP[obj.manualThemeId] ? obj.manualThemeId : 'rose-quartz';
   const weekStartsOn: 0 | 1 = obj.weekStartsOn === 0 ? 0 : 1;
   const bufferDays = Array.isArray(obj.bufferDays) ? asNumberArray(obj.bufferDays, [1, 2, 3, 4, 5]) : [1, 2, 3, 4, 5];
+  const fieldPackId = typeof obj.fieldPackId === 'string' && FIELD_PACK_IDS.has(obj.fieldPackId) ? obj.fieldPackId : DEFAULT_FIELD_PACK_ID;
   return {
     name: asString(obj.name, ''),
     timezone,
@@ -85,7 +96,11 @@ export function normalizeSettings(raw: unknown): Settings {
     dashboard: normalizeDashboardPrefs(obj.dashboard),
     surprise: normalizeSurprise(obj.surprise),
     browserNotifications: asBoolean(obj.browserNotifications, false),
+    reminderSound: asBoolean(obj.reminderSound, true),
     dismissedAuto: asArray<string>(obj.dismissedAuto, []).filter((x) => typeof x === 'string'),
+    onboarded: asBoolean(obj.onboarded, false),
+    fieldPackId,
+    currency: normalizeCurrency(obj.currency),
   };
 }
 
@@ -117,16 +132,27 @@ export function createDefaultState(): PlannerState {
     journal: [],
     proof: [],
     reminders: [],
+    financeTransactions: [],
+    financeBudgets: [],
+    progressMetrics: [],
+    progressEntries: [],
   };
 }
 
 export function hydrateState(raw: unknown): PlannerState {
   const base = createDefaultState();
   if (!isRecord(raw)) return base;
+  const settings = normalizeSettings(raw.settings);
+  // Planner data saved before onboarding existed should never be interrupted by the first-run chooser.
+  const rawSettings = isRecord(raw.settings) ? raw.settings : null;
+  if (!rawSettings || typeof rawSettings.onboarded !== 'boolean') {
+    const hasLegacyData = LEGACY_DATA_KEYS.some((key) => Array.isArray(raw[key]) && (raw[key] as unknown[]).length > 0);
+    if (hasLegacyData) settings.onboarded = true;
+  }
   return {
     schemaVersion: SCHEMA_VERSION,
     updatedAt: asString(raw.updatedAt, base.updatedAt),
-    settings: normalizeSettings(raw.settings),
+    settings,
     tasks: asArray(raw.tasks, []),
     events: asArray(raw.events, []),
     routines: asArray(raw.routines, []),
@@ -150,6 +176,10 @@ export function hydrateState(raw: unknown): PlannerState {
     journal: asArray(raw.journal, []),
     proof: asArray(raw.proof, []),
     reminders: asArray(raw.reminders, []),
+    financeTransactions: asArray(raw.financeTransactions, []),
+    financeBudgets: asArray(raw.financeBudgets, []),
+    progressMetrics: asArray(raw.progressMetrics, []),
+    progressEntries: asArray(raw.progressEntries, []),
   };
 }
 
@@ -179,7 +209,11 @@ export function mergeCloudIntoLocal(remote: PlannerState, local: PlannerState): 
     settings: {
       ...remote.settings,
       browserNotifications: local.settings.browserNotifications,
+      reminderSound: local.settings.reminderSound,
       dismissedAuto: local.settings.dismissedAuto,
+      onboarded: local.settings.onboarded,
+      fieldPackId: local.settings.fieldPackId,
+      currency: local.settings.currency,
     },
     disciplines: remote.disciplines.length ? remote.disciplines : local.disciplines,
     journal: [...remote.journal, ...privateEntries],

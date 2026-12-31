@@ -21,6 +21,13 @@ import Settings from './pages/Settings';
 import NotFound from './pages/NotFound';
 
 const Analytics = lazy(() => import('./pages/Analytics'));
+const Assistant = lazy(() => import('./pages/Assistant'));
+const Progress = lazy(() => import('./pages/Progress'));
+const Finance = lazy(() => import('./pages/Finance'));
+
+function LazyFallback({ text }: { text: string }) {
+  return <div className="flex min-h-[40vh] items-center justify-center text-sm text-plum-400">{text}</div>;
+}
 
 export default function App() {
   return (
@@ -42,11 +49,19 @@ export default function App() {
         <Route path="/proof" element={<Proof />} />
         <Route
           path="/analytics"
-          element={
-            <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center text-sm text-plum-400">Preparing your charts…</div>}>
-              <Analytics />
-            </Suspense>
-          }
+          element={<Suspense fallback={<LazyFallback text="Preparing your charts…" />}><Analytics /></Suspense>}
+        />
+        <Route
+          path="/assistant"
+          element={<Suspense fallback={<LazyFallback text="Opening your assistant…" />}><Assistant /></Suspense>}
+        />
+        <Route
+          path="/progress"
+          element={<Suspense fallback={<LazyFallback text="Preparing your progress…" />}><Progress /></Suspense>}
+        />
+        <Route
+          path="/finance"
+          element={<Suspense fallback={<LazyFallback text="Preparing your finance tracker…" />}><Finance /></Suspense>}
         />
         <Route path="/reminders" element={<Reminders />} />
         <Route path="/surprise" element={<Surprise />} />
